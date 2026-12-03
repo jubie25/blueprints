@@ -87,6 +87,8 @@ Die Ventile werden bei jeder Änderung eines Bedarfsschalters, bei Laufstart und
 
 Zwei zusätzliche Dateien zeigen den Zustand des Systems übersichtlich an. Sie ändern am Blueprint nichts.
 
+<img width="1023" height="843" alt="monitoring1" src="https://github.com/user-attachments/assets/f99e5009-b28b-4c96-ac32-78b6fcf6e1c2" />
+
 **Einstellungen kommen aus der Automatisierung.** Der Blueprint sendet beim Start, beim Neuladen, beim Umschalten von "Sync aktiv" und im Sicherheitstakt das Ereignis `heat_pump_valve_sync_config` mit Zuordnung, Bypass- und dauerhaft offenen Ventilen, Helfern, Leistungsmessung, Schwelle, Verzögerungen, Mindestpause und Wartezeiten. Am Ende jedes Laufs sendet er `heat_pump_valve_sync_run_end` mit der Laufdauer in Minuten, bereinigt um Ein- und Ausschaltverzögerung. Das Monitoring liest nur diese Ereignisse, Einstellungen werden nicht doppelt gepflegt.
 
 - `heat_pump_valve_sync_monitor.yaml` (Package):
@@ -100,6 +102,12 @@ Zwei zusätzliche Dateien zeigen den Zustand des Systems übersichtlich an. Sie 
   - Bei "Sync aktiv" = aus blendet das Dashboard die Chips Freigabe, Bedarf und Pause sowie den Legendeneintrag "wartet auf Freigabe" aus. Bypass-Ventile erscheinen unter Mindestdurchfluss ausgegraut als "inaktiv", ihr Schaltzustand bleibt sichtbar. Lauf, Starts, Laufzeit und Lauf-Dauer bleiben, damit sich Zeiten mit und ohne Sync vergleichen lassen.
   - Fest eingetragen: die Raumkacheln (Climate, Bedarfsschalter, Ventil), die Kurznamen in "Ventile real" und der Helfer "Sync aktiv" im Sync-Chip, weil das Umschalten eine feste Entität braucht.
   - Die Etagenzähler erkennen die Etage am Namensschema der Bedarfsschalter (`ug…`/`kino…`, `eg…`, `og…`).
+
+## Erfahrungen
+Eine einfache Statistikanzeige zeigt, dass nach der testweisen Abschalten der Sammelfunktion am 1. Dez einen Abfall der max, min und mittleren Laufzeiten der WP bei ähnlichen Außentemperaturen. Der Test wird in der Folgewoche mit Sync=an (Automation aktiv) weitergeführt.
+
+<img width="481" height="310" alt="monitoring2" src="https://github.com/user-attachments/assets/ec2be8db-9d4d-438c-96cc-64c5f11b9917" />
+
 
 ## Dateien
 
