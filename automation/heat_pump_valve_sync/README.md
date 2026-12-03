@@ -104,7 +104,7 @@ Zwei zusätzliche Dateien zeigen den Zustand des Systems übersichtlich an. Sie 
   - Die Etagenzähler erkennen die Etage am Namensschema der Bedarfsschalter (`ug…`/`kino…`, `eg…`, `og…`).
 
 ## Erfahrungen
-Eine einfache Statistikanzeige zeigt, dass nach der testweisen Abschalten der Sammelfunktion am 1. Dez einen Abfall der max, min und mittleren Laufzeiten der WP bei ähnlichen Außentemperaturen. Der Test wird in der Folgewoche mit Sync=an (Automation aktiv) weitergeführt.
+Eine einfache Statistikanzeige zeigt, dass nach dem testweisen Abschalten der Sammelfunktion am 1. Dez einen Abfall der max, min und mittleren Laufzeiten der WP bei ähnlichen Außentemperaturen auftritt. Der Test wird in der Folgewoche mit Sync=an (Automation aktiv) weitergeführt.
 
 <img width="481" height="310" alt="monitoring2" src="https://github.com/user-attachments/assets/ec2be8db-9d4d-438c-96cc-64c5f11b9917" />
 
