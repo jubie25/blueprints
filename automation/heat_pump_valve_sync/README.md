@@ -1,6 +1,6 @@
 # Wärmepumpe – Ventil-Synchronisation (Sammeln & Freigeben)
 
-**Version 1.3.0** · Home Assistant Blueprint (Automation)
+**Version 1.4.0** · Home Assistant Blueprint (Automation)
 
 Eine Wärmepumpe ohne Leistungsmodulation, die in der Übergangszeit mit kleinem Puffer und kleiner Heizlast betrieben wird, taktet: Der Puffer ist in Minuten voll, der Verdichter schaltet ab. Dieser Blueprint nutzt den Estrich als zusätzlichen Puffer. Er sammelt den Wärmebedarf der Räume und öffnet die Ventile aller Räume mit Bedarf **gemeinsam**, solange die Wärmepumpe läuft. Die Last steigt, die Läufe werden länger, und die Pausen dazwischen auch.
 
@@ -9,7 +9,7 @@ Eine Wärmepumpe ohne Leistungsmodulation, die in der Übergangszeit mit kleinem
 1. Jeder Raumregler (z. B. Generic Thermostat) schaltet nicht mehr das echte Ventil, sondern einen virtuellen Schalter. Dessen Zustand ist der **Bedarf** des Raums. Da der Generic Thermostat als Heizer nur `switch`-Entitäten zulässt, ist das ein Template-Schalter als Adapter vor einem `input_boolean`.
 2. Der Blueprint erkennt anhand einer Leistungsmessung, ob die Wärmepumpe läuft.
 3. **Freigabe:** Wenn mindestens *N* Räume Bedarf haben (oder der älteste Bedarf die *Höchstwartezeit* erreicht) und seit dem Ende der letzten Freigabe bzw. des letzten Laufs (je nachdem, was später war) die *Mindestpause* vergangen ist, werden die Ventile aller Räume mit Bedarf geöffnet. Der Puffer entleert sich, die Wärmepumpe startet.
-4. Läuft die Wärmepumpe, bleiben alle Ventile mit Bedarf offen. Dazu öffnen die **Bypass-Ventile** (z. B. das Bad) für den Mindestdurchfluss. **Dauerhaft offene Ventile** (z. B. ein Handtuchheizkörper ohne eigenen Regler) bleiben offen, solange "Sync aktiv" an ist. Ist es aus, fasst der Blueprint Bypass- und dauerhaft offene Ventile nicht an, sie können manuell bedient werden.
+4. Läuft die Wärmepumpe, bleiben alle Ventile mit Bedarf offen. Dazu öffnen die **Bypass-Ventile** (z. B. das Bad) für den Mindestdurchfluss. **Dauerhaft offene Ventile** (z. B. ein Handtuchheizkörper ohne eigenen Regler) bleiben offen, solange "Sync aktiv" an ist. Ist es aus, ist der Bypass inaktiv: Bypass-Ventile sind geschlossen, außer sie gehören zu einem Raum mit Bedarf (dann folgen sie wie jedes Raumventil dem Bedarf). Dauerhaft offene Ventile fasst der Blueprint bei "Sync aktiv" = aus nicht an, sie können manuell bedient werden.
 5. Mit dem Laufende endet die Freigabe, die Ventile schließen. Der Bedarf bleibt in den virtuellen Schaltern erhalten, bis der Raumregler ihn selbst beendet.
 
 Die Ventile werden bei jeder Änderung eines Bedarfsschalters, bei Laufstart und Laufende sowie im einstellbaren Sicherheitstakt (Standard 5 Minuten) abgeglichen. Nur Ventile, deren Istzustand vom Sollzustand abweicht, werden geschaltet, mit einer kleinen Pause dazwischen.
@@ -56,6 +56,8 @@ Die Ventile werden bei jeder Änderung eines Bedarfsschalters, bei Laufstart und
 | Höchstdauer einer Freigabe | 180 min | Schutz, falls kein Lauf folgt |
 | Höchstdauer "Lauf aktiv" | 4 h | Schutz vor hängendem Helfer |
 | Sicherheitstakt | 5 min | Zeitgesteuerter Abgleich für Pausen-Ablauf und verpasste Ereignisse |
+| Ventile regelmäßig neu setzen (Keep-alive) | aus | Sendet allen Ventilen im eingestellten Abstand ihren Sollzustand, auch ohne Änderung. Für Ventile, die ihre Einstellung verlieren oder in HA nur einen angenommenen Zustand haben (optimistic mode) |
+| Abstand Keep-alive | 30 min | 10, 15, 20 oder 30 Minuten |
 | Pause zwischen Schaltvorgängen | 100 ms | Abstand beim Schalten mehrerer Ventile |
 
 **Tuning:** Zu viele Starts: *Mindestpause* erhöhen. Räume bleiben zu kalt: *Mindestpause* und *Höchstwartezeit* verkleinern. Beobachte Starts pro Tag, Laufzeit pro Start und die Raumtemperaturen, jeweils bei vergleichbarem Wetter.
@@ -90,10 +92,12 @@ Zwei zusätzliche Dateien zeigen den Zustand des Systems übersichtlich an. Sie 
 - `heat_pump_valve_sync_monitor.yaml` (Package):
   - `sensor.heat_pump_valve_sync_config`: speichert die Einstellungen als Attribute. Nach dem Einbinden sind sie spätestens nach einem Sicherheitstakt da, sofort mit "Automatisierungen neu laden".
   - Status-Text, Regler mit Bedarf, ältester Bedarf, Restzeit der Mindestpause. Sie lesen Helfer, Zuordnung und Mindestpause aus der Konfiguration.
-  - `sensor.heat_pump_valve_sync_run_today`: Durchschnitt der Lauf-Dauer heute, Attribute `count`, `min`, `max`, `last_run`, `total`, `durations`. Um Mitternacht gehen die Tageswerte in `sensor.heat_pump_valve_sync_run_yesterday`.
+  - `sensor.heat_pump_valve_sync_run_today`: Durchschnitt der Lauf-Dauer heute, Attribute `day`, `count`, `min`, `max`, `last_run`, `total`. Um Mitternacht gehen die Tageswerte in `sensor.heat_pump_valve_sync_run_yesterday` (Durchschnitt als Zustand, Attribute `day`, `count`, `min`, `max`, `total`). Für Diagramme gibt es Min, Max und Anzahl des Vortags zusätzlich als eigene Entitäten (`sensor.heat_pump_valve_sync_run_yesterday_min`, `_max`, `_count`, mit Langzeitstatistik).
+  - **Neustartfest:** Die Tageswerte stehen in zwei Eingabetext-Helfern (`input_text.heat_pump_valve_sync_stat_today` und `_yesterday`, JSON, nicht von Hand ändern). Die Automatisierung "WP Ventil-Sync Statistik" aus demselben Package schreibt sie bei jedem Lauf-Ende und verschiebt um Mitternacht, beim Start von Home Assistant und beim Neuladen der Automatisierungen den alten Tag nach "Vortag". Neustarts und Neuladen der Templates verlieren daher keine Werte. Nach dem ersten Einbinden zuerst `input_text`, dann Automatisierungen und Templates neu laden (oder Home Assistant neu starten).
   - Starts und Laufzeit seit Mitternacht (`history_stats`). **Einstellen:** Dort steht als einzige feste Angabe die Entity-ID des Helfers "Lauf aktiv", weil `history_stats` keine Templates erlaubt.
-- `heat_pump_valve_sync_dashboard.yaml` (Dashboard): Statuskopf, Chips (Sync, Lauf, Freigabe, Bedarf, Pause, Starts, Laufzeit, Lauf-Dauer Ø/Min/Max, Vortag), Ventilübersicht "Ventile real", je Etage ein Raster mit einer Kachel pro Regler und die Mindestdurchfluss-Ventile. Benötigt die HACS-Erweiterungen `mushroom`, `button-card` und `card-mod`. Den Inhalt im Raw-Konfigurationseditor eines neuen Dashboards einfügen.
+- `heat_pump_valve_sync_dashboard.yaml` (Dashboard): Statuskopf, Chips (Sync, Lauf, Freigabe, Bedarf, Pause, Starts, Laufzeit, Lauf-Dauer Ø/Min/Max, Vortag), Ventilübersicht "Ventile real", je Etage ein Raster mit einer Kachel pro Regler und die Mindestdurchfluss-Ventile. Die View besteht aus Abschnitten (`type: sections`). Benötigt die HACS-Erweiterungen `mushroom`, `button-card` und `card-mod`. Zwei Wege: Die Datei `heat_pump_valve_sync_dashboard.yaml` komplett im Raw-Konfigurationseditor eines neuen Dashboards einfügen, oder in ein bestehendes Dashboard einbauen: Teil 1 (`heat_pump_valve_sync_dashboard_head.yaml`, die Vorlage `vsync_tile` unter `button_card_templates:` auf oberster Ebene, weil Vorlagen für das ganze Dashboard gelten) und Teil 2 (`heat_pump_valve_sync_dashboard_view.yaml`, die View) als weiteren Eintrag unter `views:`.
   - Aus der Konfiguration gelesen: Leistungsmessung, Helfer "Lauf aktiv" und "Freigabe aktiv", Bypass- und dauerhaft offene Ventile (Namen aus dem Anzeigenamen der Entität).
+  - Bei "Sync aktiv" = aus blendet das Dashboard die Chips Freigabe, Bedarf und Pause sowie den Legendeneintrag "wartet auf Freigabe" aus. Bypass-Ventile erscheinen unter Mindestdurchfluss ausgegraut als "inaktiv", ihr Schaltzustand bleibt sichtbar. Lauf, Starts, Laufzeit und Lauf-Dauer bleiben, damit sich Zeiten mit und ohne Sync vergleichen lassen.
   - Fest eingetragen: die Raumkacheln (Climate, Bedarfsschalter, Ventil), die Kurznamen in "Ventile real" und der Helfer "Sync aktiv" im Sync-Chip, weil das Umschalten eine feste Entität braucht.
   - Die Etagenzähler erkennen die Etage am Namensschema der Bedarfsschalter (`ug…`/`kino…`, `eg…`, `og…`).
 
@@ -103,5 +107,6 @@ Zwei zusätzliche Dateien zeigen den Zustand des Systems übersichtlich an. Sie 
 - `heat_pump_valve_sync_helpers.yaml`: Vorlage für die Helfer (Bedarfsschalter und Adapter)
 - `heat_pump_valve_sync_rooms.yaml`: Beispiel für eine vollständige Zuordnung (ein konkretes Haus)
 - `heat_pump_valve_sync_monitor.yaml`: Monitoring-Package (optional)
+- `heat_pump_valve_sync_dashboard_head.yaml`, `heat_pump_valve_sync_dashboard_view.yaml`: das Dashboard in zwei Teilen zum Einbau in ein bestehendes Abschnitts-Dashboard
 - `heat_pump_valve_sync_dashboard.yaml`: Dashboard-Ansicht (optional)
 - `CHANGELOG.md`: Änderungshistorie

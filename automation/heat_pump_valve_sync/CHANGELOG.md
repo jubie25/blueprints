@@ -2,6 +2,20 @@
 
 Alle wesentlichen Änderungen an diesem Blueprint. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## Blueprint 1.4.0 - 2026-12-03
+
+### Hinzugefügt
+- Keep-alive: Auf Wunsch sendet die Automatisierung allen Ventilen im eingestellten Abstand (10 bis 30 Minuten) ihren Sollzustand, auch wenn sich nichts ändert. Für Ventile, die ihre Einstellung verlieren oder deren Zustand in HA nur angenommen ist (optimistic mode). Standard: aus. Nicht erreichbare Ventile werden übersprungen.
+
+### Geändert
+- Bei "Sync aktiv" = aus sind Bypass-Ventile geschlossen, außer sie gehören zu einem Raum mit Bedarf. Bisher blieben sie unberührt, ein beim Abschalten offenes Bypass-Ventil ohne Raumzuordnung blieb dadurch offen. Dauerhaft offene Ventile bleiben bei Sync aus weiterhin unberührt.
+
+## Monitoring (optional) 1.10.0 (Dashboard) - 2026-12-03
+
+### Geändert
+- Bei "Sync aktiv" = aus blendet das Dashboard die Chips Freigabe, Bedarf und Pause sowie den Legendeneintrag "wartet auf Freigabe" aus. Unter Mindestdurchfluss erscheinen Bypass-Ventile ausgegraut mit "inaktiv (Sync aus)", ihr Schaltzustand bleibt sichtbar. In "Ventile real" sind dann nur noch die dauerhaft offenen Ventile unterstrichen.
+- View-Editor-Fassung übernimmt die Anordnung der eigenen View (UG, OG, EG, Mindestdurchfluss mit Legende).
+
 ## Blueprint 1.3.0 - 2026-11-18
 
 ### Behoben
@@ -11,6 +25,66 @@ Alle wesentlichen Änderungen an diesem Blueprint. Format nach [Keep a Changelog
 ### Hinzugefügt
 - Ereignis `heat_pump_valve_sync_config` mit allen Einstellungen (beim Start, Neuladen, Umschalten von "Sync aktiv" und im Sicherheitstakt).
 - Ereignis `heat_pump_valve_sync_run_end` mit `duration_min`, der Laufdauer bereinigt um Ein- und Ausschaltverzögerung.
+
+## Monitoring (optional) 1.9.1 - 2026-11-20
+
+### Behoben
+- Die Tagesstatistik begann bei jedem Lauf, jedem Neustart und jedem Neuladen von vorn: Ø, Min und Max zeigten nur den letzten Lauf, nach einem Neustart blieben sie bis zum nächsten Lauf leer, und der Vortag wurde nie geschrieben. Ursache: Die Statistik-Automatisierung las den Helfer in eine eigene Variable. Home Assistant wandelt einen solchen Text selbst in ein Dict um, sobald er kein `null` mehr enthält (also ab dem ersten Lauf). `from_json` schlug danach fehl, und der gespeicherte Tag galt als leer. Jetzt wird der Helfer direkt im selben Template gelesen, der Vortag wird als JSON geschrieben.
+
+## Monitoring (optional) 1.9.0 - 2026-11-19
+
+### Hinzugefügt
+- Eigene Entitäten für den Vortag, damit sie in Diagrammen und in der Langzeitstatistik erscheinen: `sensor.heat_pump_valve_sync_run_yesterday_min`, `_run_yesterday_max` (Minuten) und `_run_yesterday_count` (Anzahl Läufe). Alle mit `state_class: measurement`. Der Durchschnitt bleibt `sensor.heat_pump_valve_sync_run_yesterday`.
+
+## Monitoring (optional) 1.8.1 - 2026-11-19
+
+### Behoben
+- Die Statistik-Automatisierung schrieb nie: Ein neuer Eingabetext-Helfer ohne Inhalt hat den Zustand `unknown`, und genau den hat die Schutzbedingung abgewiesen. Die Helfer blieben dadurch leer, "Lauf Heute" und "Lauf Vortag" ohne Werte. Jetzt bricht die Automatisierung nur noch bei `unavailable` ab.
+
+## Monitoring (optional) 1.8.0 - 2026-11-18
+
+### Geändert
+- Die Statistik der Lauf-Dauer ist neustartfest. Bisher lagen Tageswerte und Vortag als Attribute eines Trigger-Sensors, die bei jedem Neustart und Neuladen der Templates verloren gingen (`yesterday_*` blieb dann `null`). Jetzt liegen sie in zwei Eingabetext-Helfern (`input_text.heat_pump_valve_sync_stat_today`, `_stat_yesterday`), die die neue Automatisierung "WP Ventil-Sync Statistik" schreibt. Die Sensoren `sensor.heat_pump_valve_sync_run_today` und `_run_yesterday` behalten ihre Entity-IDs und lesen nur noch daraus.
+- Der Tageswechsel wird auch beim Start von Home Assistant und beim Neuladen der Automatisierungen erkannt, falls Mitternacht verpasst wurde.
+- Pro Tag werden nur noch Anzahl, Summe, Min, Max und letzter Lauf gespeichert (kein Attribut `durations` mehr), damit die 255 Zeichen eines Eingabetexts immer reichen.
+
+### Entfernt
+- Attribute `yesterday_*` und `durations` von `sensor.heat_pump_valve_sync_run_today`. Das Dashboard nutzt sie nicht.
+
+### Hinweis zum Umstieg
+- Die bisher gezählten Läufe von heute gehen verloren, außer man übernimmt sie vorher (siehe Antwort im Chat).
+
+## Monitoring (optional) 1.7.0 (Dashboard) - 2026-11-18
+
+### Geändert
+- Dashboard: Die View nutzt Abschnitte (`type: sections`, `max_columns: 4`) statt Masonry. Abschnitte: Status (Kopf, Chips, Ventile real, Legende), Untergeschoss, Erdgeschoss, Obergeschoss, Mindestdurchfluss.
+- Dashboard: Zusätzlich in zwei Teilen (`heat_pump_valve_sync_dashboard_head.yaml` mit der Vorlage, `heat_pump_valve_sync_dashboard_view.yaml` mit der View) für den Einbau in ein bestehendes Dashboard. `button_card_templates` ist eine Einstellung des ganzen Dashboards und gehört deshalb in den Kopf, nicht in die View.
+- Dashboard: Grün für "wartet auf Freigabe" ist `rgb(39,250,21)`.
+
+## Monitoring (optional) 1.6.5 (Dashboard 1.6.3) - 2026-11-18
+
+### Geändert
+- Dashboard: Die Statusfarben der Kacheln und der Legende sind deckend (`color-mix` der Farbe mit dem Kartenhintergrund statt halbtransparentem `rgba`). Kachel und Legende zeigen dadurch dieselbe Farbe, unabhängig vom Etagenton dahinter und vom Theme.
+
+## Monitoring (optional) 1.6.4 (Dashboard 1.6.2) - 2026-11-18
+
+### Geändert
+- Dashboard: Deutlichere Kachelfarben. heizt = klares Rot, wartet auf Freigabe = helles Grün, Ventil offen ohne Bedarf = Türkis, ruht = Kartenhintergrund wie bisher. Die Legende ist angepasst.
+
+## Monitoring (optional) 1.6.3 (Dashboard) - 2026-11-18
+
+### Geändert
+- Dashboard 1.6.1: "wartet auf Freigabe" ist jetzt orange statt gelb. Damit sich "heizt" davon abhebt, ist es rot statt orange. Die Legende ist angepasst.
+
+## Monitoring (optional) 1.6.2 - 2026-11-18
+
+### Geändert
+- "Lauf Heute" legt seine Attribute schon beim Start von Home Assistant und beim Neuladen der Templates an, nicht erst beim ersten Laufende. Vorhandene Tageswerte bleiben dabei erhalten. Damit verschwindet auch der Spook-Hinweis auf fehlende `yesterday_*`-Attribute.
+
+## Monitoring (optional) 1.6.1 - 2026-11-18
+
+### Behoben
+- "Lauf Heute" las die bisherigen Tageswerte über `this`. In den Variablen eines Trigger-Blocks gibt es `this` aber nicht, die Liste begann deshalb bei jedem Lauf neu, und die Vortageswerte wurden nie übernommen. Der Sensor liest seine eigenen Attribute jetzt über die Entity-ID.
 
 ## Monitoring (optional) 1.6.0 - 2026-11-18
 

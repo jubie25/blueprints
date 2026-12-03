@@ -1,6 +1,6 @@
 # =============================================================================
 # Wärmepumpe – Ventil-Synchronisation (Sammeln & Freigeben)
-# Version: 1.3.0
+# Version: 1.4.0
 #
 # Die Raumregler (z. B. Generic Thermostat) schalten nicht mehr direkt die
 # Ventile, sondern virtuelle Schalter ("Bedarf", über einen Template-Schalter
@@ -13,7 +13,7 @@
 blueprint:
   name: Wärmepumpe – Ventil-Synchronisation (Sammeln & Freigeben)
   description: |
-    **Version 1.3.0**
+    **Version 1.4.0**
 
     Sammelt den Wärmebedarf der Räume und öffnet die Heizkreisventile
     gemeinsam, solange die Wärmepumpe läuft. Ziel: weniger Verdichterstarts,
@@ -248,6 +248,30 @@ blueprint:
                   value: "/10"
                 - label: Alle 15 Minuten
                   value: "/15"
+        keepalive_enabled:
+          name: Ventile regelmäßig neu setzen (Keep-alive)
+          description: >-
+            Sendet im eingestellten Abstand allen Ventilen ihren Sollzustand,
+            auch wenn sich nichts ändert. Hilft bei Ventilen, die ihre
+            Einstellung verlieren oder deren Zustand in HA nur angenommen ist
+            (optimistic mode). Nicht erreichbare Ventile werden übersprungen.
+          default: false
+          selector:
+            boolean: {}
+        keepalive_interval:
+          name: Abstand Keep-alive
+          default: "/30"
+          selector:
+            select:
+              options:
+                - label: Alle 10 Minuten
+                  value: "/10"
+                - label: Alle 15 Minuten
+                  value: "/15"
+                - label: Alle 20 Minuten
+                  value: "/20"
+                - label: Alle 30 Minuten
+                  value: "/30"
         switch_delay:
           name: Pause zwischen den Schaltvorgängen
           default: 100
@@ -283,6 +307,7 @@ variables:
   max_wait: !input max_wait
   max_release: !input max_release
   max_run_h: !input max_run_hours
+  keepalive_on: !input keepalive_enabled
   sync_on: "{{ is_state(sync_enabled, 'on') }}"
 
 triggers:
@@ -310,6 +335,9 @@ triggers:
   - trigger: state
     entity_id: !input sync_enabled
     id: tick
+  - trigger: time_pattern
+    minutes: !input keepalive_interval
+    id: keepalive
   - trigger: homeassistant
     event: start
     id: start
@@ -318,6 +346,9 @@ triggers:
     id: start
 
 actions:
+  # Keep-alive-Takt nur, wenn eingeschaltet.
+  - condition: template
+    value_template: "{{ trigger.id != 'keepalive' or keepalive_on }}"
   # 1. Lauferkennung
   - choose:
       - conditions:
@@ -375,7 +406,7 @@ actions:
     then:
       - event: heat_pump_valve_sync_config
         event_data:
-          version: "1.3.0"
+          version: "1.4.0"
           rooms: "{{ rooms }}"
           bypass_valves: "{{ bypass }}"
           always_open_valves: "{{ always_open }}"
@@ -472,11 +503,12 @@ actions:
             {% if room.on and serve and x not in ns.open %}{% set ns.open = ns.open + [x] %}{% endif %}
           {% endfor %}
         {% endfor %}
+        {# Bypass: bei Sync aus geschlossen, außer das Ventil gehört zu einem Raum mit Bedarf. #}
+        {% for x in bypass %}
+          {% if x not in ns.all %}{% set ns.all = ns.all + [x] %}{% endif %}
+          {% if sync_on and (running_now or rel_now) and x not in ns.open %}{% set ns.open = ns.open + [x] %}{% endif %}
+        {% endfor %}
         {% if sync_on %}
-          {% for x in bypass %}
-            {% if x not in ns.all %}{% set ns.all = ns.all + [x] %}{% endif %}
-            {% if (running_now or rel_now) and x not in ns.open %}{% set ns.open = ns.open + [x] %}{% endif %}
-          {% endfor %}
           {% for x in always_open %}
             {% if x not in ns.all %}{% set ns.all = ns.all + [x] %}{% endif %}
             {% if x not in ns.open %}{% set ns.open = ns.open + [x] %}{% endif %}
@@ -494,8 +526,10 @@ actions:
         - if:
             - condition: template
               value_template: >-
-                {{ states(repeat.item) in ['on', 'off']
-                   and is_state(repeat.item, 'on') != want_on }}
+                {{ (states(repeat.item) in ['on', 'off']
+                    and is_state(repeat.item, 'on') != want_on)
+                   or (trigger.id == 'keepalive'
+                       and states(repeat.item) not in ['unavailable']) }}
           then:
             - action: "{{ 'homeassistant.turn_on' if want_on else 'homeassistant.turn_off' }}"
               continue_on_error: true
