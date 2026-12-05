@@ -2,6 +2,10 @@
 
 Dieses Repository enthält Home-Assistant-Blueprints von jubie25. Diese Datei ist das gemeinsame Gedächtnis für alle Arbeitsplätze: Claude Code liest sie in jeder Sitzung automatisch. Neue Erkenntnisse, Entscheidungen und offene Aufgaben hier eintragen und mit committen, nicht nur im Chat festhalten.
 
+## Privates Gedächtnis
+
+Dieses Repository ist öffentlich. Alles, was nicht öffentlich werden soll (Angaben zur eigenen Installation, persönliche Vorlieben, Arbeitsstand), steht im privaten Repository `jubie25/claude-notes` in dessen `CLAUDE.md`. Zu Beginn einer Sitzung prüfen, ob es verfügbar ist (Cloud: als zweites Repo ausgewählt, lokal: `../claude-notes`), und es lesen. Hier im öffentlichen Repo niemals Zugangsdaten, IP-Adressen, Adressen oder Personenbezogenes eintragen.
+
 ## Sprache und Stil
 
 - Mit dem Nutzer Deutsch sprechen. README, CHANGELOG und Kommentare in den Blueprints auf Deutsch.
