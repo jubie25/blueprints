@@ -5,7 +5,7 @@ Wärmepumpe und elektrischem Heizstab: Der Heizstab hebt die von der Wärmepumpe
 nachträglich an, aber erst, **nachdem die Wärmepumpe ihren Warmwasserlauf abgeschlossen hat**. So wird
 Strom gespart, weil der Heizstab nur den letzten Teil übernimmt.
 
-[![Blueprint in Home Assistant importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fjubie25%2Fblueprints%2Fblob%2Fmain%2Fautomation%2FLegionellensteuerung%2Flegionella_heater_control.yaml)
+[![Blueprint in Home Assistant importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fjubie25%2Fblueprints%2Fblob%2Fmain%2Fautomation%2Flegionella_heater_control%2Flegionella_heater_control.yaml)
 
 **Aktuelle Version:** 1.7.1 · **Benötigt:** Home Assistant 2025.4 oder neuer · [Änderungshistorie](CHANGELOG.md)
 
@@ -77,7 +77,7 @@ flowchart TD
 Blueprint importieren* und diese URL einfügen:
 
 ```
-https://github.com/jubie25/blueprints/blob/main/automation/Legionellensteuerung/legionella_heater_control.yaml
+https://github.com/jubie25/blueprints/blob/main/automation/legionella_heater_control/legionella_heater_control.yaml
 ```
 
 Alternativ die Datei `legionella_heater_control.yaml` nach `config/blueprints/automation/<ordner>/`
@@ -270,4 +270,4 @@ Danach *Einstellungen → System → ⋮ → YAML-Konfiguration neu laden → Vo
 
 - [Änderungshistorie](CHANGELOG.md)
 - [Blueprint-Datei](legionella_heater_control.yaml)
-- [Tests](tests/README.md): automatisierte Prüfung in einer echten Home-Assistant-Engine
+- [Tests](../../tests/legionella_heater_control/README.md): automatisierte Prüfung in einer echten Home-Assistant-Engine

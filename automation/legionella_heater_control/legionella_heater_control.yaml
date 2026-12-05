@@ -1,7 +1,7 @@
 blueprint:
   name: Warmwasser Legionellenschaltung
   description: |-
-    **Version: 1.7.1 (2026-10-06)** - [Änderungshistorie (CHANGELOG.md)](https://github.com/jubie25/blueprints/blob/main/automation/Legionellensteuerung/CHANGELOG.md)
+    **Version: 1.7.1 (2026-10-06)** - [Änderungshistorie (CHANGELOG.md)](https://github.com/jubie25/blueprints/blob/main/automation/legionella_heater_control/CHANGELOG.md)
 
     Wöchentliche Legionellenschaltung: Ab der Startzeit wird auf einen
     abgeschlossenen Warmwasserlauf der Wärmepumpe gewartet. Da deren
@@ -228,7 +228,7 @@ blueprint:
           default: []
           selector:
             action: {}
-  source_url: https://github.com/jubie25/blueprints/blob/main/automation/Legionellensteuerung/legionella_heater_control.yaml
+  source_url: https://github.com/jubie25/blueprints/blob/main/automation/legionella_heater_control/legionella_heater_control.yaml
 mode: single
 max_exceeded: silent
 variables:

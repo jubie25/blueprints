@@ -2,12 +2,15 @@
 import os
 from pathlib import Path
 
-# Der Blueprint liegt im Elternordner von tests/. Mit LEGIONELLA_BLUEPRINT lässt sich ein
-# anderer Pfad angeben, z. B. um eine ältere Version zu prüfen.
+# Der Blueprint liegt unter automation/legionella_heater_control/ im Repository.
+# Mit LEGIONELLA_BLUEPRINT lässt sich ein anderer Pfad angeben, z. B. um eine ältere Version zu prüfen.
 BLUEPRINT = Path(
     os.environ.get(
         "LEGIONELLA_BLUEPRINT",
-        Path(__file__).resolve().parents[1] / "legionella_heater_control.yaml",
+        Path(__file__).resolve().parents[2]
+        / "automation"
+        / "legionella_heater_control"
+        / "legionella_heater_control.yaml",
     )
 )
 CHANGELOG = BLUEPRINT.parent / "CHANGELOG.md"
