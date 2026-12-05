@@ -19,12 +19,12 @@ Die Ventile werden bei jeder Änderung eines Bedarfsschalters, bei Laufstart und
 - Home Assistant 2024.10 oder neuer.
 - Pro Regler (Heizer) ein `input_boolean` als Bedarf und ein Template-Schalter als Adapter. Der Adapter wird als Heizer des Reglers eingetragen, der `input_boolean` in der Zuordnung des Blueprints.
 - Echte Ventile als `switch` (`an` = offen, sonst "Ventile invertiert" aktivieren).
-- Drei Helfer (`input_boolean`): *Lauf aktiv*, *Freigabe aktiv*, *Sync aktiv*. Eine fertige Vorlage liegt in `heat_pump_valve_sync_helpers.yaml`.
+- Drei Helfer (`input_boolean`): *Lauf aktiv*, *Freigabe aktiv*, *Sync aktiv*. Eine fertige Vorlage liegt in [`heat_pump_valve_sync_helpers.yaml`](../../extras/heat_pump_valve_sync/heat_pump_valve_sync_helpers.yaml).
 - Eine Leistungsmessung der Wärmepumpe in Watt.
 
 ## Einrichtung
 
-1. **Helfer anlegen:** Inhalt von `heat_pump_valve_sync_helpers.yaml` als Package einbinden und für jeden Regler einen Bedarfsschalter plus Adapter-Schalter ergänzen.
+1. **Helfer anlegen:** Inhalt von [`heat_pump_valve_sync_helpers.yaml`](../../extras/heat_pump_valve_sync/heat_pump_valve_sync_helpers.yaml) als Package einbinden und für jeden Regler einen Bedarfsschalter plus Adapter-Schalter ergänzen.
 2. **Raumregler umstellen:** Bei jedem Generic Thermostat den Heizer vom echten Ventil auf den eigenen Adapter-Schalter (`switch.<regler>_heater_adapter`) ändern. In die Zuordnung des Blueprints kommt dagegen der `input_boolean` (`demand`).
 3. **Blueprint importieren** und eine Automatisierung daraus erstellen.
 4. **Zuordnung eintragen** (siehe unten), dieselben Bedarfsschalter noch einmal in der Liste "Bedarfsschalter (für die Auslösung)" auswählen, Leistungsmessung und die drei Helfer auswählen.
@@ -85,19 +85,19 @@ Die Ventile werden bei jeder Änderung eines Bedarfsschalters, bei Laufstart und
 
 ## Monitoring (optional)
 
-Zwei zusätzliche Dateien zeigen den Zustand des Systems übersichtlich an. Sie ändern am Blueprint nichts.
+Zwei zusätzliche Dateien zeigen den Zustand des Systems übersichtlich an. Sie ändern am Blueprint nichts. Sie liegen im Ordner [`extras/heat_pump_valve_sync/`](../../extras/heat_pump_valve_sync/) und nicht neben dem Blueprint, damit Home Assistant sie nicht als Blueprints einzulesen versucht.
 
 <img width="1023" height="843" alt="monitoring1" src="https://github.com/user-attachments/assets/f99e5009-b28b-4c96-ac32-78b6fcf6e1c2" />
 
 **Einstellungen kommen aus der Automatisierung.** Der Blueprint sendet beim Start, beim Neuladen, beim Umschalten von "Sync aktiv" und im Sicherheitstakt das Ereignis `heat_pump_valve_sync_config` mit Zuordnung, Bypass- und dauerhaft offenen Ventilen, Helfern, Leistungsmessung, Schwelle, Verzögerungen, Mindestpause und Wartezeiten. Am Ende jedes Laufs sendet er `heat_pump_valve_sync_run_end` mit der Laufdauer in Minuten, bereinigt um Ein- und Ausschaltverzögerung. Das Monitoring liest nur diese Ereignisse, Einstellungen werden nicht doppelt gepflegt.
 
-- `heat_pump_valve_sync_monitor.yaml` (Package):
+- [`heat_pump_valve_sync_monitor.yaml`](../../extras/heat_pump_valve_sync/heat_pump_valve_sync_monitor.yaml) (Package):
   - `sensor.heat_pump_valve_sync_config`: speichert die Einstellungen als Attribute. Nach dem Einbinden sind sie spätestens nach einem Sicherheitstakt da, sofort mit "Automatisierungen neu laden".
   - Status-Text, Regler mit Bedarf, ältester Bedarf, Restzeit der Mindestpause. Sie lesen Helfer, Zuordnung und Mindestpause aus der Konfiguration.
   - `sensor.heat_pump_valve_sync_run_today`: Durchschnitt der Lauf-Dauer heute, Attribute `day`, `count`, `min`, `max`, `last_run`, `total`. Um Mitternacht gehen die Tageswerte in `sensor.heat_pump_valve_sync_run_yesterday` (Durchschnitt als Zustand, Attribute `day`, `count`, `min`, `max`, `total`). Für Diagramme gibt es Min, Max und Anzahl des Vortags zusätzlich als eigene Entitäten (`sensor.heat_pump_valve_sync_run_yesterday_min`, `_max`, `_count`, mit Langzeitstatistik).
   - **Neustartfest:** Die Tageswerte stehen in zwei Eingabetext-Helfern (`input_text.heat_pump_valve_sync_stat_today` und `_yesterday`, JSON, nicht von Hand ändern). Die Automatisierung "WP Ventil-Sync Statistik" aus demselben Package schreibt sie bei jedem Lauf-Ende und verschiebt um Mitternacht, beim Start von Home Assistant und beim Neuladen der Automatisierungen den alten Tag nach "Vortag". Neustarts und Neuladen der Templates verlieren daher keine Werte. Nach dem ersten Einbinden zuerst `input_text`, dann Automatisierungen und Templates neu laden (oder Home Assistant neu starten).
   - Starts und Laufzeit seit Mitternacht (`history_stats`). **Einstellen:** Dort steht als einzige feste Angabe die Entity-ID des Helfers "Lauf aktiv", weil `history_stats` keine Templates erlaubt.
-- `heat_pump_valve_sync_dashboard.yaml` (Dashboard): Statuskopf, Chips (Sync, Lauf, Freigabe, Bedarf, Pause, Starts, Laufzeit, Lauf-Dauer Ø/Min/Max, Vortag), Ventilübersicht "Ventile real", je Etage ein Raster mit einer Kachel pro Regler und die Mindestdurchfluss-Ventile. Die View besteht aus Abschnitten (`type: sections`). Benötigt die HACS-Erweiterungen `mushroom`, `button-card` und `card-mod`. Zwei Wege: Die Datei `heat_pump_valve_sync_dashboard.yaml` komplett im Raw-Konfigurationseditor eines neuen Dashboards einfügen, oder in ein bestehendes Dashboard einbauen: Teil 1 (`heat_pump_valve_sync_dashboard_head.yaml`, die Vorlage `vsync_tile` unter `button_card_templates:` auf oberster Ebene, weil Vorlagen für das ganze Dashboard gelten) und Teil 2 (`heat_pump_valve_sync_dashboard_view.yaml`, die View) als weiteren Eintrag unter `views:`.
+- [`heat_pump_valve_sync_dashboard.yaml`](../../extras/heat_pump_valve_sync/heat_pump_valve_sync_dashboard.yaml) (Dashboard): Statuskopf, Chips (Sync, Lauf, Freigabe, Bedarf, Pause, Starts, Laufzeit, Lauf-Dauer Ø/Min/Max, Vortag), Ventilübersicht "Ventile real", je Etage ein Raster mit einer Kachel pro Regler und die Mindestdurchfluss-Ventile. Die View besteht aus Abschnitten (`type: sections`). Benötigt die HACS-Erweiterungen `mushroom`, `button-card` und `card-mod`. Zwei Wege: Die Datei `heat_pump_valve_sync_dashboard.yaml` komplett im Raw-Konfigurationseditor eines neuen Dashboards einfügen, oder in ein bestehendes Dashboard einbauen: Teil 1 (die Vorlage `vsync_tile` unter `button_card_templates:` auf oberster Ebene, weil Vorlagen für das ganze Dashboard gelten; zu kopieren aus `heat_pump_valve_sync_dashboard.yaml`) und Teil 2 (eine der View-Fassungen, siehe [Dateien](#dateien)) als weiteren Eintrag unter `views:`.
   - Aus der Konfiguration gelesen: Leistungsmessung, Helfer "Lauf aktiv" und "Freigabe aktiv", Bypass- und dauerhaft offene Ventile (Namen aus dem Anzeigenamen der Entität).
   - Bei "Sync aktiv" = aus blendet das Dashboard die Chips Freigabe, Bedarf und Pause sowie den Legendeneintrag "wartet auf Freigabe" aus. Bypass-Ventile erscheinen unter Mindestdurchfluss ausgegraut als "inaktiv", ihr Schaltzustand bleibt sichtbar. Lauf, Starts, Laufzeit und Lauf-Dauer bleiben, damit sich Zeiten mit und ohne Sync vergleichen lassen.
   - Fest eingetragen: die Raumkacheln (Climate, Bedarfsschalter, Ventil), die Kurznamen in "Ventile real" und der Helfer "Sync aktiv" im Sync-Chip, weil das Umschalten eine feste Entität braucht.
@@ -111,10 +111,18 @@ Eine einfache Statistikanzeige zeigt, dass nach dem testweisen Abschalten der Sa
 
 ## Dateien
 
+Blueprint (`automation/heat_pump_valve_sync/`):
+
 - `heat_pump_valve_sync.yaml`: der Blueprint
-- `heat_pump_valve_sync_helpers.yaml`: Vorlage für die Helfer (Bedarfsschalter und Adapter)
-- `heat_pump_valve_sync_rooms.yaml`: Beispiel für eine vollständige Zuordnung (ein konkretes Haus)
-- `heat_pump_valve_sync_monitor.yaml`: Monitoring-Package (optional)
-- `heat_pump_valve_sync_dashboard_head.yaml`, `heat_pump_valve_sync_dashboard_view.yaml`: das Dashboard in zwei Teilen zum Einbau in ein bestehendes Abschnitts-Dashboard
-- `heat_pump_valve_sync_dashboard.yaml`: Dashboard-Ansicht (optional)
 - `CHANGELOG.md`: Änderungshistorie
+
+Ergänzungen ([`extras/heat_pump_valve_sync/`](../../extras/heat_pump_valve_sync/)). Über den Link "roh" lässt sich der Inhalt direkt kopieren oder herunterladen:
+
+- [`heat_pump_valve_sync_helpers.yaml`](../../extras/heat_pump_valve_sync/heat_pump_valve_sync_helpers.yaml) ([roh](https://raw.githubusercontent.com/jubie25/blueprints/main/extras/heat_pump_valve_sync/heat_pump_valve_sync_helpers.yaml)): Vorlage für die Helfer (Bedarfsschalter und Adapter), als Package einbinden
+- [`heat_pump_valve_sync_monitor.yaml`](../../extras/heat_pump_valve_sync/heat_pump_valve_sync_monitor.yaml) ([roh](https://raw.githubusercontent.com/jubie25/blueprints/main/extras/heat_pump_valve_sync/heat_pump_valve_sync_monitor.yaml)): Monitoring-Package (optional)
+- [`heat_pump_valve_sync_dashboard.yaml`](../../extras/heat_pump_valve_sync/heat_pump_valve_sync_dashboard.yaml) ([roh](https://raw.githubusercontent.com/jubie25/blueprints/main/extras/heat_pump_valve_sync/heat_pump_valve_sync_dashboard.yaml)): komplettes Dashboard für den Raw-Konfigurationseditor eines neuen Dashboards (optional)
+- [`heat_pump_valve_sync_dashboard_view.yaml`](../../extras/heat_pump_valve_sync/heat_pump_valve_sync_dashboard_view.yaml) ([roh](https://raw.githubusercontent.com/jubie25/blueprints/main/extras/heat_pump_valve_sync/heat_pump_valve_sync_dashboard_view.yaml)): nur die View (`max_columns: 4`), beginnt bei Spalte 0, zum Einbau unter `views:` eines bestehenden Dashboards (um 2 Spalten einrücken)
+- [`heat_pump_valve_sync_dashboard_view_eingerueckt.yaml`](../../extras/heat_pump_valve_sync/heat_pump_valve_sync_dashboard_view_eingerueckt.yaml) ([roh](https://raw.githubusercontent.com/jubie25/blueprints/main/extras/heat_pump_valve_sync/heat_pump_valve_sync_dashboard_view_eingerueckt.yaml)): dieselbe View, bereits eingerückt (`max_columns: 2`, `dense_section_placement: true`)
+- [`heat_pump_valve_sync_dashboard_view_editor.yaml`](../../extras/heat_pump_valve_sync/heat_pump_valve_sync_dashboard_view_editor.yaml) ([roh](https://raw.githubusercontent.com/jubie25/blueprints/main/extras/heat_pump_valve_sync/heat_pump_valve_sync_dashboard_view_editor.yaml)): die View für den YAML-Editor einer einzelnen View ("View bearbeiten" → "YAML"), ohne führendes "- "
+
+Die View-Fassungen brauchen die Vorlage `vsync_tile` unter `button_card_templates:` auf oberster Ebene des Dashboards. Sie steht in `heat_pump_valve_sync_dashboard.yaml` (Abschnitt `button_card_templates:` bis vor `views:`).

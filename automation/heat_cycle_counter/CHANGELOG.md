@@ -26,5 +26,5 @@ Erstveröffentlichung.
 - Alle Sensoren, Helfer, Schwellen, Verzögerungen und Zeiten über die Blueprint-Maske einstellbar.
 - README mit Installation, Helfern, Eingaben und Hinweisen zur Langzeitstatistik.
 
-[1.1.0]: https://github.com/jubie25/blueprints/blob/main/automation/Heat_Cycle_Counter
-[1.0.0]: https://github.com/jubie25/blueprints/blob/main/automation/Heat_Cycle_Counter
+[1.1.0]: https://github.com/jubie25/blueprints/blob/main/automation/heat_cycle_counter
+[1.0.0]: https://github.com/jubie25/blueprints/blob/main/automation/heat_cycle_counter

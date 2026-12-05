@@ -3,12 +3,12 @@
 # Die Version steht bewusst nur hier, in der Beschreibung, im README und im
 # CHANGELOG – nie im Blueprint-Namen oder Dateinamen, damit bestehende
 # Automationen beim Update unverändert verbunden bleiben.
-# Quelle: https://github.com/jubie25/blueprints/blob/main/automation/Heat_Cycle_Counter
+# Quelle: https://github.com/jubie25/blueprints/blob/main/automation/heat_cycle_counter
 #   (source_url unter `blueprint:` ermöglicht in Home Assistant das
 #    Neu-Importieren als Update.)
 
 blueprint:
-  source_url: https://raw.githubusercontent.com/jubie25/blueprints/main/automation/Heat_Cycle_Counter/heat_cycle_counter.yaml
+  source_url: https://raw.githubusercontent.com/jubie25/blueprints/main/automation/heat_cycle_counter/heat_cycle_counter.yaml
   name: Wärmepumpe – Heizzyklenzähler (HT/NT, pro Tag)
   description: |
     **Version 1.1.0** – Dokumentation und Änderungen: siehe README.md und CHANGELOG.md im Repository.

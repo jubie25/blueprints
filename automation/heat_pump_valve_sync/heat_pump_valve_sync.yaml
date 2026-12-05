@@ -42,7 +42,7 @@ blueprint:
     nicht an. Wird die Automatisierung deaktiviert, bleiben die Ventile im
     letzten Zustand stehen. Siehe README, Abschnitt "Notfall-Rückbau".
   domain: automation
-  source_url: https://github.com/jubie25/blueprints/blob/main/automation/Heat_Pump_Valve_Sync/heat_pump_valve_sync.yaml
+  source_url: https://github.com/jubie25/blueprints/blob/main/automation/heat_pump_valve_sync/heat_pump_valve_sync.yaml
   homeassistant:
     min_version: 2024.10.0
   input:

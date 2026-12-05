@@ -13,30 +13,30 @@ Das Testpaket bringt die passende Home-Assistant-Version und pytest selbst mit.
 
 ## Einrichten
 
-Im Ordner des Blueprints (dem Elternordner von `tests/`):
+Im Hauptordner des Repositorys:
 
 ```bash
 uv venv --python 3.14 .venv        # oder: python3.14 -m venv .venv
 . .venv/bin/activate
-uv pip install -r tests/requirements.txt   # oder: pip install -r tests/requirements.txt
+uv pip install -r tests/legionella_heater_control/requirements.txt   # oder: pip install -r tests/legionella_heater_control/requirements.txt
 ```
 
 ## Ausführen
 
 ```bash
-pytest tests -m "not slow"   # 12 Tests in etwa 3 Sekunden
-pytest tests                 # alle 24 Tests in etwa 2 bis 3 Minuten
+pytest tests/legionella_heater_control -m "not slow"   # 11 Tests in etwa 3 Sekunden
+pytest tests/legionella_heater_control  # alle 23 Tests in etwa 2 bis 3 Minuten
 ```
 
-Die Tests suchen `legionella_heater_control.yaml` im Elternordner von `tests/`. Mit
-`LEGIONELLA_BLUEPRINT=/pfad/zur/datei.yaml pytest tests` lässt sich eine andere Datei prüfen,
+Die Tests suchen den Blueprint unter `automation/legionella_heater_control/legionella_heater_control.yaml`. Mit
+`LEGIONELLA_BLUEPRINT=/pfad/zur/datei.yaml pytest tests/legionella_heater_control` lässt sich eine andere Datei prüfen,
 zum Beispiel eine ältere Version.
 
 ## Was geprüft wird
 
 | Datei | Anzahl | Inhalt |
 |---|---|---|
-| `test_blueprint_konsistenz.py` | 7 | Gültig nach dem HA-Blueprint-Schema; jede Eingabe ist definiert und wird benutzt; die Version steht in Beschreibung, `blueprint_version` und `CHANGELOG.md` gleich; **der Blueprint-Name enthält keine Versionsnummer** (daraus entstehen Entitätsnamen); das Changelog steht nicht in der Beschreibung; Mindestversion; Neustart und Neuladen lösen denselben Zweig aus |
+| `test_blueprint_konsistenz.py` | 6 | Gültig nach dem HA-Blueprint-Schema; jede Eingabe ist definiert und wird benutzt; die Version steht in Name, Beschreibung, `blueprint_version` und `CHANGELOG.md` gleich; das Changelog steht nicht mehr in der Beschreibung; Mindestversion; Neustart und Neuladen lösen denselben Zweig aus |
 | `test_resume_reload.py` | 5 | **Echte Automations-Komponente.** Verhalten beim Neuladen der Automationen: verwaister Vorgang (Heizstab aus, Helfer zurück, Meldung), Neuladen per ID, geschlossener Vorgang (nichts wird angefasst), Vorgang von heute (wird fortgesetzt), Neuladen einer fremden Automation (keine Störung, keine Log-Warnung) |
 | `test_ablauflogik.py` | 12 | **Script-Engine mit simulierter Temperaturkurve** (als `slow` markiert). Normalfall mit der Stabil-Zeit als Dictionary, Teil-Dictionary, Text und Zahl; kompletter Lauf bis zum Abschluss; warmer Start mit langer Abkühlung; Sensor beim Start nicht verfügbar; kurzer Ausschlag ohne Wärmepumpenlauf; Stabil-Zeit 0; Fortsetzen in Phase 1 und Phase 2; die bekannte Einschränkung |
 
@@ -52,7 +52,7 @@ Die Tests zu den drei Fehlern, die in der Praxis aufgetreten sind, schlagen bei 
 Version 1.4.0 an. Aufruf zur Gegenprobe:
 
 ```bash
-LEGIONELLA_BLUEPRINT=/pfad/zur/v1.4.0.yaml pytest tests/test_ablauflogik.py -k "warmer_start or ausschlag"
+LEGIONELLA_BLUEPRINT=/pfad/zur/v1.4.0.yaml pytest tests/legionella_heater_control/test_ablauflogik.py -k "warmer_start or ausschlag"
 ```
 
 ## Grenzen
@@ -66,7 +66,7 @@ LEGIONELLA_BLUEPRINT=/pfad/zur/v1.4.0.yaml pytest tests/test_ablauflogik.py -k "
 
 ## Beim Ändern des Blueprints
 
-1. Version in der Beschreibung und in `blueprint_version` hochzählen (**nicht** im Blueprint-Namen) und einen Eintrag in
+1. Version in Name, Beschreibung und `blueprint_version` hochzählen und einen Eintrag in
    `CHANGELOG.md` ergänzen. `test_version_steht_ueberall_gleich` meldet, wenn etwas vergessen wurde.
 2. Für jeden behobenen Fehler einen Test ergänzen, der **vorher fehlschlägt**.
-3. `pytest tests` ausführen.
+3. `pytest tests/legionella_heater_control` ausführen.

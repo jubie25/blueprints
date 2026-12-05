@@ -2,6 +2,12 @@
 
 Alle wesentlichen Änderungen an diesem Blueprint. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## Ablage - 2026-12-05
+
+### Geändert
+- Helfer-, Monitoring- und Dashboard-Dateien liegen jetzt unter `extras/heat_pump_valve_sync/` statt neben dem Blueprint. Home Assistant liest den Blueprint-Ordner rekursiv ein und hätte sie sonst als fehlerhafte Blueprints gemeldet. Inhalt und Versionen der Dateien sind unverändert, die README verlinkt sie.
+- `source_url` zeigt auf den korrekten Pfad (`automation/heat_pump_valve_sync/…`, vorher mit Großbuchstaben und damit nicht auffindbar). Die Blueprint-Version ändert sich dadurch nicht.
+
 ## Blueprint 1.4.0 - 2026-12-03
 
 ### Hinzugefügt
